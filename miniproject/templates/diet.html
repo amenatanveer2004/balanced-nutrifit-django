@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet Recommender - Balanced Nutrifit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
+    {% load static %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: lightseagreen;
+            display: flex;
+            flex-direction: column;
+            padding-top: 60px;
+            min-height: 100vh;
+        }
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #363636;
+            padding: 10px 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .logo img {
+            width: 40px;
+            padding: 3px;
+            margin-right: 10px;  
+        }
+        .title {
+            font-size: 24px;
+            color: white;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        .nav-links li {
+            margin: 0 15px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px;
+        }
+        .nav-links a:hover {
+            background-color: lightseagreen;
+            border-radius: 5px;
+        }
+        .container {
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+            margin-bottom: 60px;
+        }
+        .page-header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #88c057;
+            color: white;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .page-header h1 {
+            font-size: 28px;
+            margin: 10px 0;
+        }
+        .user-stats {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-item {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .stat-item h3 {
+            font-size: 16px;
+            color: #363636;
+            margin-bottom: 5px;
+        }
+        .stat-item p {
+            font-size: 18px;
+            font-weight: bold;
+            color: #88c057;
+        }
+        .nutrition-needs {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .macros {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .macro-item {
+            width: 30%;
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .macro-item h3 {
+            font-size: 16px;
+            color: #363636;
+            margin-bottom: 5px;
+        }
+        .macro-item p {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .macro-item .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .macro-item .progress {
+            height: 100%;
+            background-color: #88c057;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+        .tab-container {
+            margin-bottom: 20px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background-color: #f5f5f5;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .tab:first-child {
+            border-radius: 5px 0 0 5px;
+        }
+        .tab:last-child {
+            border-radius: 0 5px 5px 0;
+        }
+        .tab.active {
+            background-color: #88c057;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .food-item {
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+            transition: transform 0.3s;
+        }
+        .food-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .food-item h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #363636;
+        }
+        .food-stats {
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .food-stats p {
+            margin: 5px 0;
+        }
+        .food-item button {
+            background-color: #88c057;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .food-item button:hover {
+            background-color: #6a9b39;
+        }
+        .cart-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .cart-items {
+            margin-top: 15px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .cart-item .item-name {
+            font-weight: bold;
+        }
+        .cart-item .item-qty {
+            display: flex;
+            align-items: center;
+        }
+        .cart-item .item-qty button {
+            background-color: #e0e0e0;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .cart-item .item-qty span {
+            margin: 0 10px;
+        }
+        .cart-item .item-remove {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .cart-total {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+        }
+        .cart-total h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .total-macros {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        .total-macro {
+            text-align: center;
+            width: 30%;
+        }
+        .total-macro h4 {
+            font-size: 14px;
+            color: #363636;
+        }
+        .total-macro p {
+            font-size: 16px;
+            font-weight: bold;
+            color: #88c057;
+        }
+        .meal-plans {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .meal-plan {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+        }
+        .meal-plan h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #363636;
+        }
+        .meal-list {
+            margin-top: 10px;
+        }
+        .meal {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .meal h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        .meal p {
+            font-size: 14px;
+            color: #666;
+        }
+        .section-title {
+            font-size: 22px;
+            margin: 20px 0;
+            color: white;
+            text-align: center;
+            background-color: #363636;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #363636;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            z-index: 1000;
+        }
+        .footer-links {
+            margin-top: 5px;
+        }
+        .footer-links a {
+            color: lightseagreen;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        .save-plan {
+            background-color: #88c057;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .save-plan:hover {
+            background-color: #6a9b39;
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #88c057;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 2000;
+            opacity: 1;
+            transition: opacity 0.5s;
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+            }
+            .macro-item {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .food-grid {
+                grid-template-columns: 1fr;
+            }
+            .total-macros {
+                flex-direction: column;
+            }
+            .total-macro {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+        .back-button {
+           
+            top:10px;
+            left: 10px;
+            padding: 10px 20px;
+            
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px; 
+            z-index:1000
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">
+            <img src="{% static 'images/Logo1.jpg' %}" alt="Balanced Nutrifit Logo">
+            <a href="{% url 'index' %}" class="title">Balanced Nutrifit</a>
+        </div>
+        
+        <ul class="nav-links">
+            <li><a href="#">Services</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+        </ul>
+    </nav>
+    <a href="javascript:history.back()" class="back-button">Back</a>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Personalized Diet Recommender</h1>
+            <p>Tailored nutrition plans based on your profile and fitness goals</p>
+        </div>
+
+        <div class="user-stats">
+            <h2>Your Profile</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3>Fitness Goal</h3>
+                    <p id="fitness-goal">{{ user_profile.fitness_goal }}</p>
+                </div>
+                <div class="stat-item">
+                    <h3>BMI</h3>
+                    <p id="bmi">{{ bmi }}</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Daily Calories Needed</h3>
+                    <p id="calories-needed">{{ calories_needed }}</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Average Calories Burned</h3>
+                    <p id="avg-calories-burned">{{ avg_calories_burned }}</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Activity Level</h3>
+                    <p id="activity-level">{{ user_profile.activity_level }}</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Diet Preference</h3>
+                    <select id="diet-preference" onchange="updateFoodDisplay()">
+                        <option value="any">Any</option>
+                        <option value="vegetarian">Vegetarian</option>
+                        <option value="non-vegetarian">Non-Vegetarian</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Your Nutritional Needs</h2>
+        <div class="nutrition-needs">
+            <h2>Daily Macro Nutrition</h2>
+            <div class="macros">
+                <div class="macro-item">
+                    <h3>Protein</h3>
+                    <p id="protein-amount">{{ recommendations.protein_amount }}g</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 33%;"></div>
+                    </div>
+                </div>
+                <div class="macro-item">
+                    <h3>Carbohydrates</h3>
+                    <p id="carbs-amount">{{ recommendations.carbs_amount }}g</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 33%;"></div>
+                    </div>
+                </div>
+                <div class="macro-item">
+                    <h3>Fats</h3>
+                    <p id="fats-amount">{{ recommendations.fats_amount }}g</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 33%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Recommended Meal Plans</h2>
+        <div class="tab-container">
+            <div class="tabs">
+                <button class="tab active" onclick="openTab(event, 'breakfast')">Breakfast</button>
+                <button class="tab" onclick="openTab(event, 'lunch')">Lunch</button>
+                <button class="tab" onclick="openTab(event, 'dinner')">Dinner</button>
+                <button class="tab" onclick="openTab(event, 'snacks')">Snacks</button>
+            </div>
+            
+            <div id="breakfast" class="tab-content active">
+                <h2>Breakfast Recommendations</h2>
+                <div class="food-grid">
+                    {% for meal in recommendations.breakfast %}
+                    <div class="food-item">
+                        <h3>{{ meal.name }}</h3>
+                        <div class="food-stats">
+                            <p>Calories: {{ meal.calories }}</p>
+                            <p>Protein: {{ meal.protein }}g</p>
+                            <p>Carbs: {{ meal.carbs }}g</p>
+                            <p>Fats: {{ meal.fats }}g</p>
+                        </div>
+                        <button onclick="addToMealPlan(this)" data-meal="{{ meal.name }}" data-type="breakfast">Add to Plan</button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div id="lunch" class="tab-content">
+                <h2>Lunch Recommendations</h2>
+                <div class="food-grid">
+                    {% for meal in recommendations.lunch %}
+                    <div class="food-item">
+                        <h3>{{ meal.name }}</h3>
+                        <div class="food-stats">
+                            <p>Calories: {{ meal.calories }}</p>
+                            <p>Protein: {{ meal.protein }}g</p>
+                            <p>Carbs: {{ meal.carbs }}g</p>
+                            <p>Fats: {{ meal.fats }}g</p>
+                        </div>
+                        <button onclick="addToMealPlan(this)" data-meal="{{ meal.name }}" data-type="lunch">Add to Plan</button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div id="dinner" class="tab-content">
+                <h2>Dinner Recommendations</h2>
+                <div class="food-grid">
+                    {% for meal in recommendations.dinner %}
+                    <div class="food-item">
+                        <h3>{{ meal.name }}</h3>
+                        <div class="food-stats">
+                            <p>Calories: {{ meal.calories }}</p>
+                            <p>Protein: {{ meal.protein }}g</p>
+                            <p>Carbs: {{ meal.carbs }}g</p>
+                            <p>Fats: {{ meal.fats }}g</p>
+                        </div>
+                        <button onclick="addToMealPlan(this)" data-meal="{{ meal.name }}" data-type="dinner">Add to Plan</button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div id="snacks" class="tab-content">
+                <h2>Snack Recommendations</h2>
+                <div class="food-grid">
+                    {% for meal in recommendations.snacks %}
+                    <div class="food-item">
+                        <h3>{{ meal.name }}</h3>
+                        <div class="food-stats">
+                            <p>Calories: {{ meal.calories }}</p>
+                            <p>Protein: {{ meal.protein }}g</p>
+                            <p>Carbs: {{ meal.carbs }}g</p>
+                            <p>Fats: {{ meal.fats }}g</p>
+                        </div>
+                        <button onclick="addToMealPlan(this)" data-meal="{{ meal.name }}" data-type="snack">Add to Plan</button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Your Personalized Meal Plan</h2>
+        <div class="meal-plans">
+            <div class="meal-plan">
+                <h3>Daily Meal Plan</h3>
+                <div class="meal-list" id="meal-plan-list">
+                    <!-- Meal plan items will be added here dynamically -->
+                    <div class="empty-plan-message">
+                        <p>Add meals from the recommendations above to create your meal plan.</p>
+                    </div>
+                </div>
+                <div class="cart-total">
+                    <h3>Nutritional Summary</h3>
+                    <div class="total-macros">
+                        <div class="total-macro">
+                            <h4>Total Calories</h4>
+                            <p id="total-calories">0</p>
+                        </div>
+                        <div class="total-macro">
+                            <h4>Total Protein</h4>
+                            <p id="total-protein">0g</p>
+                        </div>
+                        <div class="total-macro">
+                            <h4>Total Carbs</h4>
+                            <p id="total-carbs">0g</p>
+                        </div>
+                        <div class="total-macro">
+                            <h4>Total Fats</h4>
+                            <p id="total-fats">0g</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="save-plan">Save This Meal Plan</button>
+            </div>
+        </div>
+        
+        <div class="notification" id="notification">Meal added to your plan!</div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Balanced Nutrifit. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="mailto:support@balancednutrifit.com">Contact Us</a> |
+            <a href="#">Privacy Policy</a> |
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+
+    <script>
+        function openTab(evt, tabName) {
+            // Hide all tab contents
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            
+            // Remove active class from all tabs
+            const tabs = document.getElementsByClassName("tab");
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+            }
+            
+            // Show the current tab and add an "active" class to the button
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+        
+        // Meal plan functionality
+        let mealPlan = {
+            meals: [],
+            totalCalories: 0,
+            totalProtein: 0,
+            totalCarbs: 0,
+            totalFats: 0
+        };
+        
+        function addToMealPlan(button) {
+            const mealName = button.getAttribute("data-meal");
+            const mealType = button.getAttribute("data-type");
+            
+            // Get nutrition info from the parent element
+            const foodItem = button.parentElement;
+            const statsElements = foodItem.querySelectorAll('.food-stats p');
+            
+            const calories = parseInt(statsElements[0].textContent.split(': ')[1]);
+            const protein = parseFloat(statsElements[1].textContent.split(': ')[1]);
+            const carbs = parseFloat(statsElements[2].textContent.split(': ')[1]);
+            const fats = parseFloat(statsElements[3].textContent.split(': ')[1]);
+            
+            // Add to meal plan
+            const meal = {
+                name: mealName,
+                type: mealType,
+                calories: calories,
+                protein: protein,
+                carbs: carbs,
+                fats: fats
+            };
+            
+            mealPlan.meals.push(meal);
+            mealPlan.totalCalories += calories;
+            mealPlan.totalProtein += protein;
+            mealPlan.totalCarbs += carbs;
+            mealPlan.totalFats += fats;
+            
+            // Update display
+            updateMealPlanDisplay();
+            showNotification(`${mealName} added to your meal plan!`);
+        }
+        
+        function updateMealPlanDisplay() {
+            const mealPlanList = document.getElementById('meal-plan-list');
+            const emptyMessage = mealPlanList.querySelector('.empty-plan-message');
+            
+            if (mealPlan.meals.length > 0 && emptyMessage) {
+                emptyMessage.remove();
+            }
+            
+            // Clear current list
+            while (mealPlanList.firstChild) {
+                mealPlanList.removeChild(mealPlanList.firstChild);
+            }
+            
+            // Group meals by type
+            const mealsByType = {
+                breakfast: [],
+                lunch: [],
+                dinner: [],
+                snack: []
+            };
+            
+            mealPlan.meals.forEach(meal => {
+                mealsByType[meal.type].push(meal);
+            });
+            
+            // Add meals by type
+            for (const [type, meals] of Object.entries(mealsByType)) {
+                if (meals.length > 0) {
+                    const typeHeader = document.createElement('h4');
+                    typeHeader.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+                    mealPlanList.appendChild(typeHeader);
+                    
+                    meals.forEach(meal => {
+                        const mealItem = document.createElement('div');
+                        mealItem.className = 'meal';
+                        mealItem.innerHTML = `
+                            <p>${meal.name}</p>
+                            <p class="meal-stats">
+                                Calories: ${meal.calories} | 
+                                Protein: ${meal.protein}g | 
+                                Carbs: ${meal.carbs}g | 
+                                Fats: ${meal.fats}g
+                            </p>
+                            <button onclick="removeMeal(this)" data-index="${mealPlan.meals.indexOf(meal)}" class="item-remove">Remove</button>
+                        `;
+                        mealPlanList.appendChild(mealItem);
+                    });
+                }
+            }
+            
+            // Update total nutrition
+            document.getElementById('total-calories').textContent = mealPlan.totalCalories;
+            document.getElementById('total-protein').textContent = mealPlan.totalProtein.toFixed(1) + 'g';
+            document.getElementById('total-carbs').textContent = mealPlan.totalCarbs.toFixed(1) + 'g';
+            document.getElementById('total-fats').textContent = mealPlan.totalFats.toFixed(1) + 'g';
+            
+            // Show empty message if no meals
+            if (mealPlan.meals.length === 0) {
+                const emptyMessage = document.createElement('div');
+                emptyMessage.className = 'empty-plan-message';
+                emptyMessage.innerHTML = '<p>Add meals from the recommendations above to create your meal plan.</p>';
+                mealPlanList.appendChild(emptyMessage);
+            }
+        }
+        
+        function removeMeal(button) {
+            const index = parseInt(button.getAttribute('data-index'));
+            const meal = mealPlan.meals[index];
+            
+            // Remove nutrition values
+            mealPlan.totalCalories -= meal.calories;
+            mealPlan.totalProtein -= meal.protein;
+            mealPlan.totalCarbs -= meal.carbs;
+            mealPlan.totalFats -= meal.fats;
+            
+            // Remove meal from array
+            mealPlan.meals.splice(index, 1);
+            
+            // Update display
+            updateMealPlanDisplay();
+            showNotification(`${meal.name} removed from your meal plan.`);
+        }
+        
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    notification.style.opacity = '1';
+                }, 500);
+            }, 3000);
+        }
+        
+        function updateFoodDisplay() {
+            // Future implementation for diet preference filtering
+            console.log("Diet preference updated");
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set initial progress bar widths
+            updateMealPlanDisplay();
+        });
+    </script>
+</body>
+</html>

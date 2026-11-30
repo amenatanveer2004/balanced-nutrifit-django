@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Balanced Nutrifit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
+    {% load static %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: lightseagreen;
+            display: flex;
+            flex-direction: column;
+            padding-top: 60px;
+            min-height: 100vh;
+        }
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #363636;
+            padding: 10px 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .logo img {
+            width: 40px;
+            padding: 3px;
+            margin-right: 10px;  
+        }
+        .title {
+            font-size: 24px;
+            color: white;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        .nav-links li {
+            margin: 0 15px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px;
+        }
+        .nav-links a:hover {
+            background-color: lightseagreen;
+            border-radius: 5px;
+        }
+        .container {
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+            margin-bottom: 60px;
+        }
+        .dashboard-header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #88c057;
+            color: white;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .dashboard-header h1 {
+            font-size: 28px;
+            margin: 10px 0;
+        }
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            margin-top: 30px;
+        }
+        .section-title {
+            font-size: 24px;
+            margin: 20px 0;
+            color: white;
+            text-align: center;
+            background-color: #363636;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .workout-logs {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+        }
+        .workout-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .workout-table th,
+        .workout-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .workout-table th {
+            background-color: #88c057;
+            color: white;
+            font-weight: bold;
+        }
+        .workout-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .workout-table .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+            font-style: italic;
+        }
+        .workout-summary {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .summary-item {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            width: 30%;
+            text-align: center;
+            box-shadow: 0px 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        .summary-item h3 {
+            font-size: 18px;
+            color: #88c057;
+            margin-bottom: 10px;
+        }
+        .summary-item p {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .dashboard-items {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .dashboard-item {
+            width: 48%;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .dashboard-item h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #88c057;
+        }
+        .dashboard-item p {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .dashboard-item .workout-date {
+            font-size: 14px;
+            color: #888;
+        }
+        .reset-button {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .reset-button button {
+            padding: 10px 20px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .reset-button button:hover {
+            background-color: #c0392b;
+        }
+        .action-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .action-buttons a {
+            padding: 10px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .start-workout-btn {
+            background-color: #88c057;
+        }
+        .start-workout-btn:hover {
+            background-color: #689d40;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: white;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .no-data h3 {
+            font-size: 20px;
+            color: #888;
+            margin-bottom: 15px;
+        }
+        .no-data p {
+            font-size: 16px;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #363636;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            z-index: 1000;
+        }
+        .footer-links {
+            margin-top: 5px;
+        }
+        .footer-links a {
+            color: lightseagreen;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 768px) {
+            .summary-item {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+            .dashboard-item {
+                width: 100%;
+            }
+            .container {
+                width: 95%;
+            }
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #88c057;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 2000;
+            opacity: 1;
+            transition: opacity 0.5s;
+        }
+        .back-button {
+           
+            top:10px;
+            left: 10px;
+            padding: 10px 20px;
+            
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px; 
+            z-index:1000
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">
+            <img src="{% static 'images/Logo1.jpg' %}" alt="Balanced Nutrifit Logo">
+            <a href="{% url 'index' %}" class="title">Balanced Nutrifit</a>
+        </div>
+        
+        <ul class="nav-links">
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'services' %}">Services</a></li>
+                <li><a href="{% url 'about' %}">About</a></li>
+                <li><a href="#">Contact</a></li>
+                <li><a href="{% url 'logout' %}">Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'about' %}">About</a></li>
+                <li><a href="{% url 'login' %}">Sign In</a></li>
+                <li><a href="{% url 'register' %}">Sign Up</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    <a href="javascript:history.back()" class="back-button">Back</a>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Fitness Tracking Dashboard</h1>
+            <p>Welcome back, {{ user.username }}!</p>
+        </div>
+        
+        <div class="dashboard">
+            <h2 class="section-title">Your Fitness Summary</h2>
+            <div class="workout-summary">
+                <div class="summary-item">
+                    <h3>Total Workouts</h3>
+                    <p>{{ workout_logs.count }}</p>
+                </div>
+                <div class="summary-item">
+                    <h3>Total Calories Burned</h3>
+                    <p id="total-calories">
+                        {% if workout_logs %}
+                            {% with total_calories=0 %}
+                                {% for log in workout_logs %}
+                                    {% with total_calories=total_calories|add:log.calories_burned %}{% endwith %}
+                                {% endfor %}
+                                {{ total_calories }}
+                            {% endwith %}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="summary-item">
+                    <h3>Total Workout Time</h3>
+                    <p id="total-duration">
+                        {% if workout_logs %}
+                            {% with total_minutes=0 %}
+                                {% for log in workout_logs %}
+                                    {% with total_minutes=total_minutes|add:log.duration %}{% endwith %}
+                                {% endfor %}
+                                {{ total_minutes|floatformat:0 }} mins
+                            {% endwith %}
+                        {% else %}
+                            0 mins
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <h2 class="section-title">Recent Workouts</h2>
+            {% if workout_logs %}
+                <div class="workout-logs">
+                    <table class="workout-table">
+                        <thead>
+                            <tr>
+                                <th>Workout Name</th>
+                                <th>Type</th>
+                                <th>Duration (mins)</th>
+                                <th>Calories Burned</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in workout_logs %}
+                                <tr>
+                                    <td>{{ log.workout_name }}</td>
+                                    <td>{{ log.workout_type }}</td>
+                                    <td>{{ log.duration|floatformat:1 }}</td>
+                                    <td>{{ log.calories_burned }}</td>
+                                    <td>{{ log.completed_at|date:"M d, Y - h:i A" }} IST</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="no-data">
+                    <h3>No Workout Data Yet</h3>
+                    <p>Start your fitness journey by completing your first workout!</p>
+                    <div class="action-buttons">
+                        <a href="{% url 'workout' %}" class="start-workout-btn">Start a Workout</a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <h2 class="section-title">Workout Details</h2>
+            {% if workout_logs %}
+                <div class="dashboard-items">
+                    {% for workout in workout_logs|slice:":6" %}
+                        <div class="dashboard-item">
+                            <h3>{{ workout.workout_name }}</h3>
+                            <p><strong>Type:</strong> {{ workout.workout_type }}</p>
+                            <p><strong>Duration:</strong> {{ workout.duration|floatformat:1 }} minutes</p>
+                            <p><strong>Calories Burned:</strong> {{ workout.calories_burned }}</p>
+                            <p class="workout-date">Completed on: {{ workout.completed_at|date:"F d, Y - h:i A" }} IST</p>                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="action-buttons">
+                <a href="{% url 'workout' %}" class="start-workout-btn">Start a New Workout</a>
+            </div>
+
+            <div class="reset-button">
+                <form method="POST" action="{% url 'reset_workout_data' %}">
+                    {% csrf_token %}
+                    <button type="submit">Reset Daily Data</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Balanced Nutrifit. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="mailto:balancednutrifit@gmail.com">Contact Us</a> |
+            <a href="#">Privacy Policy</a> |
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateTotalsFromTable();
+            
+            const workoutItems = document.querySelectorAll('.dashboard-item');
+            workoutItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    this.classList.toggle('expanded');
+                });
+            });
+            
+            checkMilestones();
+            
+            function checkMilestones() {
+                const totalWorkouts = parseInt(document.querySelector('.summary-item:first-child p').textContent) || 0;
+                
+                if (totalWorkouts === 10) {
+                    showNotification('Congratulations! You completed 10 workouts!');
+                } else if (totalWorkouts === 25) {
+                    showNotification('Amazing! You reached 25 workouts!');
+                } else if (totalWorkouts === 50) {
+                    showNotification('Incredible! 50 workouts completed!');
+                }
+            }
+            
+            function showNotification(message) {
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 500);
+                }, 5000);
+            }
+            
+            function calculateTotalsFromTable() {
+                const workoutRows = document.querySelectorAll('.workout-table tbody tr');
+                
+                if (workoutRows.length > 0) {
+                    let totalCalories = 0;
+                    let totalDuration = 0;
+                    
+                    workoutRows.forEach(row => {
+                        const durationCell = row.cells[2];
+                        const caloriesCell = row.cells[3];
+                        
+                        if (durationCell && caloriesCell) {
+                            const duration = parseFloat(durationCell.textContent) || 0;
+                            const calories = parseInt(caloriesCell.textContent) || 0;
+                            
+                            totalDuration += duration;
+                            totalCalories += calories;
+                        }
+                    });
+                    
+                    const caloriesElement = document.getElementById('total-calories');
+                    const durationElement = document.getElementById('total-duration');
+                    
+                    if (caloriesElement) {
+                        caloriesElement.textContent = totalCalories;
+                    }
+                    
+                    if (durationElement) {
+                        durationElement.textContent = totalDuration.toFixed(0) + ' mins';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

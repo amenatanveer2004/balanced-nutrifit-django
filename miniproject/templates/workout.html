@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
+    {% load static %}
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: lightseagreen;
+            display: flex;
+            flex-direction: column;
+            padding-top: 60px;
+            min-height: 100vh;
+        }
+        nav {
+            position: fixed;
+            top: 0;
+            right: 0;
+            background-color: #363636;
+            padding: 10px 20px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            z-index: 1000;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: auto;
+        }
+        .logo img {
+            width: 40px;
+            padding: 3px;
+            margin-right: 10px;  
+        }
+        .title {
+            font-size: 24px;
+            color: white;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        .nav-links li {
+            margin: 0 15px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px;
+        }
+        .nav-links a:hover {
+            background-color: lightseagreen;
+            border-radius: 5px;
+        }
+        .content {
+            flex-grow: 1;
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 60px;
+        }
+        h2 {
+            font-size: 28px;
+            color: white;
+            margin-top: 20px;
+        }
+        .widget-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .widget {
+            width: 300px;
+            height: 200px;
+            background-color: white;
+            margin: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+        .widget img {
+            width: 100%;
+            height: 80%;
+            object-fit: cover;
+        }
+        .widget-title {
+            text-align: center;
+            padding: 5px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .widget:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transform: translateY(-5px);
+            transition: 0.5s;
+        }
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #363636;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            z-index: 1000;
+        }
+        .footer-links {
+            margin-top: 5px;
+        }
+        .footer-links a {
+            color: lightseagreen;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .workout-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+        }
+        .workout-form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .form-header {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid lightseagreen;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .form-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        .form-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .start-workout {
+            background-color: lightseagreen;
+            color: white;
+        }
+        .cancel-workout {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .form-buttons button:hover {
+            opacity: 0.8;
+        }
+        
+        .workout-video-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f8f8;
+            border-radius: 10px;
+        }
+        .video-frame {
+            width: 100%;
+            height: 400px;
+            background-color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .video-placeholder {
+            color: white;
+            font-size: 20px;
+            text-align: center;
+        }
+        .timer-display {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .rep-counter {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .finish-workout {
+            background-color: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        
+        .results-container {
+            display: none;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .results-header {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: lightseagreen;
+        }
+        .calorie-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+        }
+        .results-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .results-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .new-workout {
+            background-color: lightseagreen;
+            color: white;
+        }
+        .return-home {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .widget-container {
+                flex-direction: column;
+            }
+            .widget {
+                margin: 10px 0;
+            }
+            .workout-form {
+                width: 95%;
+                padding: 15px;
+            }
+            .video-frame {
+                height: 250px;
+            }
+        }
+        .back-button {
+            top: 10px;
+            left: 10px;
+            padding: 10px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px; 
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">
+            <img src="{% static 'images/Logo1.jpg' %}" alt="Balanced Nutrifit Logo">
+            <a href="{% url 'index' %}" class="title">Balanced Nutrifit</a>
+        </div>
+        <ul class="nav-links">
+            {% if user.is_authenticated %}
+                <li><a href="#">Services</a></li>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+                <li><a href="{% url 'logout' %}">Logout</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    <a href="javascript:history.back()" class="back-button">Back</a>
+
+    <div class="content">
+        <h2><b>Hey {{ user.username }} do these Workout!!!</b></h2>
+        
+        {% if user.is_authenticated %}
+            <div class="widget-container">
+                {% if user.userprofile.age and user.userprofile.weight and user.userprofile.personality_type %}
+                    {% if user.userprofile.age < 16 or user.userprofile.age > 50 %}
+                        <h3>we recommend consulting with an expert for personalized workout plans.</h3>
+                        <a href="#" class="widget">
+                            <img src="{% static 'images/expert.jpg' %}" alt="Expert Consultation">
+                            <div class="widget-title">Consult an Expert</div>
+                        </a>
+                    {% elif user.userprofile.personality_type == 'obesity' %}
+                        <h3>For your body type, we recommend consulting with an expert for specialized guidance.</h3>
+                        <a href="#" class="widget">
+                            <img src="{% static 'images/expert.jpg' %}" alt="Expert Consultation">
+                            <div class="widget-title">Consult an Expert</div>
+                        </a>
+                    {% elif user.userprofile.age >= 16 and user.userprofile.age <= 20 %}
+                        <a href="#" class="widget" data-workout-type="HIIT">
+                            <img src="{% static 'images/hiit.jpg' %}" alt="HIIT Workout">
+                            <div class="widget-title">HIIT</div>
+                        </a>
+                        <a href="#" class="widget" data-workout-type="Strength">
+                            <img src="{% static 'images/strength.jpeg' %}" alt="Strength Training">
+                            <div class="widget-title">Strength Training</div>
+                        </a>
+                        {% if user.userprofile.personality_type == 'skinny' %}
+                            <a href="#" class="widget" data-workout-type="Muscle">
+                                <img src="{% static 'images/muscle-gain.jpg' %}" alt="Muscle Gain">
+                                <div class="widget-title">Muscle Gain</div>
+                            </a>
+                        {% elif user.userprofile.personality_type == 'fatty' %}
+                            <a href="#" class="widget" data-workout-type="Cardio">
+                                <img src="{% static 'images/cardio.jpeg' %}" alt="Cardio Workout">
+                                <div class="widget-title">Cardio</div>
+                            </a>
+                        {% elif user.userprofile.personality_type == 'bulky' %}
+                            <a href="#" class="widget" data-workout-type="Strength">
+                                <img src="{% static 'images/strength.jpeg' %}" alt="Strength Training">
+                                <div class="widget-title">Strength Training</div>
+                            </a>
+                        {% endif %}
+                    {% elif user.userprofile.age >= 21 and user.userprofile.age <= 35 %}
+                        <a href="#" class="widget" data-workout-type="Circuit">
+                            <img src="{% static 'images/circuit.jpeg' %}" alt="Circuit Training">
+                            <div class="widget-title">Circuit Training</div>
+                        </a>
+                        {% if user.userprofile.personality_type == 'skinny' %}
+                            <a href="#" class="widget" data-workout-type="Muscle">
+                                <img src="{% static 'images/muscle-gain.jpg' %}" alt="Muscle Gain">
+                                <div class="widget-title">Muscle Gain</div>
+                            </a>
+                        {% elif user.userprofile.personality_type == 'fatty' %}
+                            <a href="#" class="widget" data-workout-type="Cardio">
+                                <img src="{% static 'images/cardio.jpeg' %}" alt="Cardio Workout">
+                                <div class="widget-title">Cardio</div>
+                            </a>
+                        {% elif user.userprofile.personality_type == 'bulky' %}
+                            <a href="#" class="widget" data-workout-type="Strength">
+                                <img src="{% static 'images/strength.jpeg' %}" alt="Strength Training">
+                                <div class="widget-title">Strength Training</div>
+                            </a>
+                        {% endif %}
+                    {% elif user.userprofile.age >= 36 and user.userprofile.age <= 50 %}
+                        <a href="#" class="widget" data-workout-type="LowImpact">
+                            <img src="{% static 'images/low-impact-aerobics.jpeg' %}" alt="Low-Impact Aerobics">
+                            <div class="widget-title">Low-Impact Aerobics</div>
+                        </a>
+                        {% if user.userprofile.personality_type == 'skinny' %}
+                            <a href="#" class="widget" data-workout-type="Muscle">
+                                <img src="{% static 'images/muscle-gain.jpg' %}" alt="Muscle Gain">
+                                <div class="widget-title">Muscle Gain</div>
+                            </a>
+                        {% elif user.userprofile.personality_type == 'fatty' %}
+                            <a href="#" class="widget" data-workout-type="Cardio">
+                                <img src="{% static 'images/cardio.jpeg' %}" alt="Cardio Workout">
+                                <div class="widget-title">Cardio</div>
+                            </a>
+                        {% elif user.userprofile.personality_type == 'bulky' %}
+                            <a href="#" class="widget" data-workout-type="Strength">
+                                <img src="{% static 'images/strength.jpeg' %}" alt="Strength Training">
+                                <div class="widget-title">Strength Training</div>
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                    <h3>Please consult an expert for personalized recommendations.</h3>
+                    <a href="#" class="widget">Consult an Expert</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <h3>Please log in to see your workout recommendations.</h3>
+            <a href="#" class="widget">Login</a>
+        {% endif %}
+    </div>
+
+    <div id="workoutModal" class="workout-modal">
+        <div class="workout-form">
+            <div class="form-header">Select Your Workout</div>
+            <div class="form-group">
+                <label for="workoutSelect">Choose a specific workout:</label>
+                <select id="workoutSelect" required>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="duration">Duration (minutes):</label>
+                <input type="number" id="duration" min="5" max="60" value="30" required>
+            </div>
+            <div class="form-group">
+                <label for="reps">Number of repetitions:</label>
+                <input type="number" id="reps" min="1" max="100" value="10" required>
+            </div>
+            <div class="form-buttons">
+                <button class="cancel-workout" id="cancelWorkout">Cancel</button>
+                <button class="start-workout" id="startWorkout">Start Workout</button>
+            </div>
+            
+            <div class="workout-video-container" id="videoContainer">
+                <div class="form-header">Your Workout Session</div>
+                <div class="video-frame" id="videoFrame">
+                    <div class="video-placeholder">
+                        <p>Video will appear here based on your selection</p>
+                    </div>
+                </div>
+                <div class="timer-display" id="timerDisplay">00:00</div>
+                <div class="rep-counter" id="repCounter">0 / <span id="totalReps">0</span> reps</div>
+                <button class="finish-workout" id="finishWorkout">Finish Workout</button>
+            </div>
+            
+            <div class="results-container" id="resultsContainer">
+                <div class="results-header">Workout Complete!</div>
+                <p>Great job! You've burned approximately:</p>
+                <div class="calorie-display" id="caloriesBurned">0 calories</div>
+                <p>Keep up the good work to achieve your fitness goals!</p>
+                <div class="results-buttons">
+                    <button class="new-workout" id="newWorkout">New Workout</button>
+                    <button class="return-home" id="returnHome">Return Home</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Balanced Nutrifit. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="mailto:support@balancednutrifit.com">Contact Us</a> |
+            <a href="#">Privacy Policy</a> |
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+
+    <script>
+        const workoutData = {
+            'HIIT': [
+                { name: 'Tabata Intervals', calories: 15, videoUrl: '{% static "videos/tabata.mp4" %}' },
+                { name: 'HIIT Circuit', calories: 14, videoUrl: '{% static "videos/hiit_circuit.mp4" %}' },
+                { name: 'Sprint Intervals', calories: 16, videoUrl: '{% static "videos/sprint.mp4" %}' },
+                { name: 'Jump Rope HIIT', calories: 13, videoUrl: '{% static "videos/jump_rope.mp4" %}' },
+                { name: 'Burpee Challenge', calories: 17, videoUrl: '{% static "videos/burpee_challenge.mp4" %}' },
+                { name: 'Mountain Climber Blitz', calories: 14, videoUrl: '{% static "videos/mountain_climber.mp4" %}' },
+                { name: 'Box Jump Intervals', calories: 15, videoUrl: '{% static "videos/box_jump.mp4" %}' },
+                { name: 'Battle Rope HIIT', calories: 16, videoUrl: '{% static "videos/battle_rope.mp4" %}' }
+            ],
+            'Strength': [
+                { name: 'Full Body Strength', calories: 10, videoUrl: '{% static "videos/full_body.mp4" %}' },
+                { name: 'Upper Body Focus', calories: 9, videoUrl: '{% static "videos/upper_body.mp4" %}' },
+                { name: 'Lower Body Power', calories: 11, videoUrl: '{% static "videos/lower_body.mp4" %}' },
+                { name: 'Core Strength', calories: 8, videoUrl: '{% static "videos/core.mp4" %}' },
+                { name: 'Dumbbell Complex', calories: 11, videoUrl: '{% static "videos/dumbbell_complex.mp4" %}' },
+                { name: 'Barbell Basics', calories: 12, videoUrl: '{% static "videos/barbell_basics.mp4" %}' },
+                { name: 'Resistance Band Power', calories: 8, videoUrl: '{% static "videos/resistance_band.mp4" %}' },
+                { name: 'Functional Strength', calories: 10, videoUrl: '{% static "videos/functional_strength.mp4" %}' }
+            ],
+            'Cardio': [
+                { name: 'Treadmill Running', calories: 12, videoUrl: '{% static "videos/treadmill.mp4" %}' },
+                { name: 'Cycling', calories: 10, videoUrl: '{% static "videos/cycling.mp4" %}' },
+                { name: 'Elliptical Training', calories: 9, videoUrl: '{% static "videos/elliptical.mp4" %}' },
+                { name: 'Stair Climber', calories: 11, videoUrl: '{% static "videos/stair_climber.mp4" %}' },
+                { name: 'Rowing Machine', calories: 11, videoUrl: '{% static "videos/rowing.mp4" %}' },
+                { name: 'Jump Rope Endurance', calories: 12, videoUrl: '{% static "videos/jump_rope_endurance.mp4" %}' },
+                { name: 'Dance Cardio', calories: 9, videoUrl: '{% static "videos/dance_cardio.mp4" %}' },
+                { name: 'Kickboxing', calories: 13, videoUrl: '{% static "videos/kickboxing.mp4" %}' }
+            ],
+            'Muscle': [
+                { name: 'Hypertrophy Training', calories: 9, videoUrl: '{% static "videos/hypertrophy.mp4" %}' },
+                { name: 'Progressive Overload', calories: 8, videoUrl: '{% static "videos/progressive.mp4" %}' },
+                { name: 'Compound Lifts', calories: 10, videoUrl: '{% static "videos/compound.mp4" %}' },
+                { name: 'Isolation Exercises', calories: 7, videoUrl: '{% static "videos/isolation.mp4" %}' },
+                { name: 'Time Under Tension', calories: 8, videoUrl: '{% static "videos/time_under_tension.mp4" %}' },
+                { name: 'Drop Sets', calories: 9, videoUrl: '{% static "videos/drop_sets.mp4" %}' },
+                { name: 'Giant Sets', calories: 10, videoUrl: '{% static "videos/giant_sets.mp4" %}' },
+                { name: 'Supersets', calories: 9, videoUrl: '{% static "videos/supersets.mp4" %}' }
+            ],
+            'Circuit': [
+                { name: 'Full Body Circuit', calories: 11, videoUrl: '{% static "videos/full_body_circuit.mp4" %}' },
+                { name: 'Resistance Circuit', calories: 10, videoUrl: '{% static "videos/resistance.mp4" %}' },
+                { name: 'Bodyweight Circuit', calories: 9, videoUrl: '{% static "videos/bodyweight.mp4" %}' },
+                { name: 'Kettlebell Circuit', calories: 12, videoUrl: '{% static "videos/kettlebell.mp4" %}' },
+                { name: 'Medicine Ball Circuit', calories: 10, videoUrl: '{% static "videos/medicine_ball.mp4" %}' },
+                { name: 'TRX Circuit', calories: 11, videoUrl: '{% static "videos/trx_circuit.mp4" %}' },
+                { name: 'Interval Circuit', calories: 13, videoUrl: '{% static "videos/interval_circuit.mp4" %}' },
+                { name: 'Station Circuit', calories: 12, videoUrl: '{% static "videos/station_circuit.mp4" %}' }
+            ],
+            'LowImpact': [
+                { name: 'Walking', calories: 7, videoUrl: '{% static "videos/walking.mp4" %}' },
+                { name: 'Swimming', calories: 8, videoUrl: '{% static "videos/swimming.mp4" %}' },
+                { name: 'Gentle Yoga', calories: 5, videoUrl: '{% static "videos/yoga.mp4" %}' },
+                { name: 'Seated Exercises', calories: 6, videoUrl: '{% static "videos/seated.mp4" %}' },
+                { name: 'Tai Chi', calories: 5, videoUrl: '{% static "videos/tai_chi.mp4" %}' },
+                { name: 'Recumbent Bike', calories: 7, videoUrl: '{% static "videos/recumbent_bike.mp4" %}' },
+                { name: 'Water Aerobics', calories: 6, videoUrl: '{% static "videos/water_aerobics.mp4" %}' },
+                { name: 'Pilates Basics', calories: 7, videoUrl: '{% static "videos/pilates_basics.mp4" %}' }
+            ]
+        };
+
+        const modal = document.getElementById('workoutModal');
+        const workoutSelect = document.getElementById('workoutSelect');
+        const durationInput = document.getElementById('duration');
+        const repsInput = document.getElementById('reps');
+        const cancelWorkoutBtn = document.getElementById('cancelWorkout');
+        const startWorkoutBtn = document.getElementById('startWorkout');
+        const videoContainer = document.getElementById('videoContainer');
+        const videoFrame = document.getElementById('videoFrame');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const repCounter = document.getElementById('repCounter');
+        const totalRepsSpan = document.getElementById('totalReps');
+        const finishWorkoutBtn = document.getElementById('finishWorkout');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const caloriesBurnedDisplay = document.getElementById('caloriesBurned');
+        const newWorkoutBtn = document.getElementById('newWorkout');
+        const returnHomeBtn = document.getElementById('returnHome');
+        const widgets = document.querySelectorAll('.widget[data-workout-type]');
+
+        let currentWorkoutType = '';
+        let currentWorkout = null;
+        let timer = null;
+        let repTimer = null;
+        let seconds = 0;
+        let currentReps = 0;
+        let userWeight = {{ user.userprofile.weight|default:70 }};
+
+        function initializeEventListeners() {
+            widgets.forEach(widget => {
+                widget.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentWorkoutType = this.getAttribute('data-workout-type');
+                    openWorkoutModal(currentWorkoutType);
+                });
+            });
+
+            cancelWorkoutBtn.addEventListener('click', closeWorkoutModal);
+            startWorkoutBtn.addEventListener('click', startWorkout);
+            finishWorkoutBtn.addEventListener('click', finishWorkout);
+            newWorkoutBtn.addEventListener('click', resetWorkout);
+            returnHomeBtn.addEventListener('click', closeWorkoutModal);
+        }
+
+        function openWorkoutModal(workoutType) {
+            workoutSelect.innerHTML = '';
+            
+            if (workoutData[workoutType]) {
+                workoutData[workoutType].forEach(workout => {
+                    const option = document.createElement('option');
+                    option.value = workout.name;
+                    option.textContent = workout.name;
+                    option.dataset.calories = workout.calories;
+                    option.dataset.videoUrl = workout.videoUrl;
+                    workoutSelect.appendChild(option);
+                });
+            }
+            
+            modal.style.display = 'flex';
+            
+            videoContainer.style.display = 'none';
+            resultsContainer.style.display = 'none';
+        }
+
+        function closeWorkoutModal() {
+            modal.style.display = 'none';
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            if (repTimer) {
+                clearInterval(repTimer);
+                repTimer = null;
+            }
+        }
+
+        function startWorkout() {
+        const selectedIndex = workoutSelect.selectedIndex;
+        if (selectedIndex === -1) return;
+    
+        const selectedOption = workoutSelect.options[selectedIndex];
+        currentWorkout = {
+            name: selectedOption.value,
+            calories: parseInt(selectedOption.dataset.calories),
+            videoUrl: selectedOption.dataset.videoUrl
+        };
+    
+        // Updated video frame excluding the "Now performing" text
+        videoFrame.innerHTML = `
+            <video width="100%" height="100%" controls>
+            <source src="${currentWorkout.videoUrl}" type="video/mp4">
+            Your browser does not support the video tag.
+            </video>
+    `   ;
+            
+            workoutSelect.disabled = true;
+            durationInput.disabled = true;
+            repsInput.disabled = true;
+            startWorkoutBtn.style.display = 'none';
+            videoContainer.style.display = 'flex';
+            
+            currentReps = 0;
+            totalRepsSpan.textContent = repsInput.value;
+            updateRepCounter();
+            
+            seconds = 0;
+            updateTimerDisplay();
+            
+            const totalReps = parseInt(repsInput.value);
+            const durationInSeconds = parseInt(durationInput.value) * 60;
+            const repIntervalSeconds = Math.floor(durationInSeconds / totalReps);
+            
+            timer = setInterval(updateTimer, 1000);
+            repTimer = setInterval(() => {
+                if (currentReps < totalReps) {
+                    currentReps++;
+                    updateRepCounter();
+                    
+                    if (currentReps >= totalReps) {
+                        clearInterval(repTimer);
+                        repTimer = null;
+                    }
+                }
+            }, repIntervalSeconds * 1000);
+        }
+
+        function updateTimer() {
+            seconds++;
+            updateTimerDisplay();
+            
+            const durationInSeconds = parseInt(durationInput.value) * 60;
+            if (seconds >= durationInSeconds) {
+                clearInterval(timer);
+                
+                if (repTimer) {
+                    clearInterval(repTimer);
+                    repTimer = null;
+                }
+                
+                currentReps = parseInt(repsInput.value);
+                updateRepCounter();
+                
+                finishWorkout();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateRepCounter() {
+            repCounter.textContent = `${currentReps} / ${repsInput.value} reps`;
+        }
+
+        function finishWorkout() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            
+            if (repTimer) {
+                clearInterval(repTimer);
+                repTimer = null;
+            }
+            
+            const duration = seconds / 60;
+            const caloriesBurned = Math.round(currentWorkout.calories * (userWeight/70) * duration);
+            
+            caloriesBurnedDisplay.textContent = `${caloriesBurned} calories`;
+            
+            videoContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+        }
+
+        function resetWorkout() {
+            workoutSelect.disabled = false;
+            durationInput.disabled = false;
+            repsInput.disabled = false;
+            startWorkoutBtn.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            seconds = 0;
+            currentReps = 0;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+        });
+    </script>
+</body>
+</html>

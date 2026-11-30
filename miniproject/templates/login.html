@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
+    {% load static %}
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: lightseagreen;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #363636;
+            padding: 10px 20px;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo img {
+            width: 50px;
+            padding: 3px;
+            margin-right: 10px;
+        }
+
+        .title {
+            font-size: 24px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .title:hover {
+            border-radius: 5px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin: 0 15px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px;
+        }
+
+        .nav-links a:hover {
+            background-color: lightseagreen;
+            border-radius: 5px;
+        }
+
+        .form {
+            background-color: #f0f0f0;
+            width: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+            padding-bottom: 50px;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .user img {
+            width: 50px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            margin: 5px 0;
+        }
+
+        .field label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .field input {
+            padding: 10px;
+            outline: none;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            border: 2px solid gray;
+            border-radius: 5px;
+        }
+
+        input:focus {
+            border-color: aqua;
+        }
+
+        button {
+            border: none;
+            outline: none;
+            background-color: lightseagreen;
+            width: 100%;
+            max-width: 300px;
+            padding: 10px;
+            color: #f0f0f0;
+            border-radius: 5px;
+            cursor: pointer;
+            opacity: 0.6;
+            margin: 0 auto;
+        }
+
+        button:hover {
+            opacity: 1;
+        }
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #363636;
+            color: white;
+            text-align: center;
+            padding: 5px;
+            font-size: 14px;
+        }
+        .footer-links {
+            margin-top: 5px;
+        }
+        .footer-links a {
+            color: lightseagreen;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <img src="{% static 'images/Logo1.jpg' %}" alt="Logo">
+            <a href="{% url 'index' %}" class="title">Balanced Nutrifit</a>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="{% url 'index' %}">Home</a></li>
+            <li><a href="{% url 'about' %}">About</a></li>
+            <li><a href="#">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="form">
+        <div class="user">
+            <img src="{% static 'images/image.png' %}" alt="User Icon">
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" placeholder="Enter your email" required>
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit">Login</button>
+    </form>
+    {% if messages %}
+            <ul>
+                {% for message in messages %}
+                    <p style="color:red;">{{ message }}</p>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <p><a href="{% url 'forgot_password' %}">Forgot Password?</a></p>
+
+        <p>Don't have an account? <a href="{% url 'register' %}">Sign Up</a></p>
+    </div>
+    <footer>
+        <p>&copy; 2025 Balanced Nutrifit. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="mailto:balancednutrifit@gmail.com">Contact Us</a> |
+            <a href="#">Privacy Policy</a> |
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+    <script src="email_otp.js"></script>
+
+</body>
+</html>

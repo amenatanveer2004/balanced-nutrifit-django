@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Balanced Nutrifit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
+    {% load static %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: lightseagreen;
+            display: flex;
+            flex-direction: column;
+            align-items: left;
+            justify-content: left;
+            padding-top: 60px;
+        }
+        nav {
+            position: fixed;
+            top: 0;
+            right: 0;
+            background-color: #363636;
+            padding: 10px 20px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: auto;
+        }
+        .logo img {
+            width: 40px;
+            padding: 3px;
+            margin-right: 10px;
+            
+        }
+        .title {
+            font-size: 24px;
+            color: white;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        .nav-links li {
+            margin: 0 15px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px;
+        }
+        .nav-links a:hover {
+            background-color: lightseagreen;
+            border-radius: 5px;
+        }
+        .user-pic {
+            width: 40px;
+            margin-left: 30px;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        .sub-menu-wrap {
+            position: absolute;
+            top: 100%;
+            right: 10%;
+            width: 320px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s;
+        }
+        .sub-menu-wrap.open-menu {
+            max-height: 400px;
+        }
+        .sub-menu {
+            background: #fff;
+            padding: 20px;
+            margin: 10px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info h3 {
+            font-weight: 500;
+        }
+        .user-info img {
+            width: 60px;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        .sub-menu hr {
+            border: 0;
+            height: 1px;
+            width: 100%;
+            background: #ccc;
+            margin: 15px 0 10px;
+        }
+        .sub-menu-link {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: #525255;
+            margin: 12px 0;
+        }
+        .sub-menu-link img {
+            width: 40px;
+            background: #e5e5e5;
+            border-radius: 50%;
+            padding: 8px;
+            margin-right: 15px;
+        }
+        .sub-menu-link span {
+            font-size: 22px;
+            transition: transform 0.5s;
+        }
+        .sub-menu-link:hover span {
+            transform: translateX(5px);
+        }
+        .sub-menu-link:hover p {
+            font-weight: 600;
+        }
+        .about{
+            align-items: left;
+        }
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #363636;
+            color: white;
+            text-align: center;
+            padding: 5px;
+            font-size: 14px;
+        }
+        .footer-links {
+            margin-top: 5px;
+        }
+        .footer-links a {
+            color: lightseagreen;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">
+            <img src="{% static 'images/Logo1.jpg' %}" alt="Balanced Nutrifit Logo">
+            <a href="{% url 'index' %}" class="title">Balanced Nutrifit</a>
+            
+        </div>
+        
+        <ul class="nav-links">
+            <li><a href="{% url 'index' %}">Home</a></li>
+            {% if user.is_authenticated %}
+            <li><a href="#">Contact</a></li>
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+        {% else %}
+        <li><a href="{% url 'login' %}">Sign In</a></li>
+            <li><a href="{% url 'register' %}">Sign Up</a></li>
+        {% endif %}
+            
+        </ul>
+        {% if user.is_authenticated %}
+        <img src="{% static 'images/profile.png' %}" alt="User Profile" class="user-pic" id="userPic">
+
+        <div class="sub-menu-wrap" id="subMenu">
+            <div class="sub-menu">
+                <div class="user-info">
+                    <img src="{% static 'images/profile.png' %}" alt="User Profile">
+                    <h3>{{ user.username }}</h3>
+                </div>
+                <hr>
+                <a href="#" class="sub-menu-link">
+                    <img src="{% static 'images/profile.png' %}" alt="Edit Profile">
+                    <p>Edit Profile</p>
+                    <span>></span>
+                </a>
+                <a href="#" class="sub-menu-link">
+                    <img src="{% static 'images/setting.png' %}" alt="Settings & Privacy">
+                    <p>Settings & Privacy</p>
+                    <span>></span>
+                </a>
+                <a href="#" class="sub-menu-link">
+                    <img src="{% static 'images/help.png' %}" alt="Help & Support">
+                    <p>Help & Support</p>
+                    <span>></span>
+                </a>
+                <a href="{% url 'logout' %}" class="sub-menu-link">
+                    <img src="{% static 'images/logout.png' %}" alt="Logout">
+                    <p>Logout</p>
+                    <span>></span>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </nav>
+    <h2><b>Welcome, {{ user.username }}!</b></h2>
+    <div class="about">
+    <p>Welcome to Balanced NutriFit, where your journey to better health begins. Our platform is designed to help you achieve your nutrition and fitness goals through personalized tracking and expert guidance.<br> Whether you're looking to lose weight, gain muscle, or simply live a healthier lifestyle, we provide you with the tools and support you need.<br>
+
+        At Balanced NutriFit, we offer advanced tracking of your nutrition intake and exercise routines, allowing you to monitor your progress in real-time. Our team of certified nutritionists and fitness <br> trainers provides tailored suggestions based on your personal data, ensuring you receive the most effective and scientifically backed advice. Additionally,<br> you'll have access to a comprehensive library of meal plans, workout routines, and health tips to support you on your journey.
+        
+       <br> We take compliance and licensing seriously. Balanced NutriFit adheres to all necessary regulatory requirements, ensuring that our services are professional and credible.<br> Trust us to guide you towards a balanced and healthier lifestyle.
+        
+        <br>Thank you for choosing Balanced NutriFit. Let's create a healthier you, together!</p>
+    </div>
+    <footer>
+        <p>&copy; 2025 Balanced Nutrifit. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="mailto:balancednutrifit@gmail.com">Contact Us</a> |
+            <a href="#">Privacy Policy</a> |
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+    <script>
+        document.getElementById("userPic").addEventListener("click", function() {
+            document.getElementById("subMenu").classList.toggle("open-menu");
+        });
+    </script>
+</body>
+</html>

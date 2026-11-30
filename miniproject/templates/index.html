@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Balanced Nutrifit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
+    {% load static %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: lightseagreen;
+            display: flex;
+            flex-direction: column;
+            padding-top: 60px;
+            min-height: 100vh;
+        }
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #363636;
+            padding: 10px 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .logo img {
+            width: 40px;
+            padding: 3px;
+            margin-right: 10px;  
+        }
+        
+        .title {
+            font-size: 24px;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin: 0 15px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px;
+        }
+        
+        .nav-links a:hover {
+            background-color: lightseagreen;
+            border-radius: 5px;
+        }
+        
+        .content {
+            flex-grow: 1;
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 60px; /* To prevent overlap with footer */
+        }
+        h2 {
+            font-size: 28px;
+            color: white;
+            margin-top: 20px;
+        }
+        .widget-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .widget {
+            width: 300px;
+            height: 200px;
+            background-color: white;
+            margin: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+        .widget img {
+            width: 100%;
+            height: 80%;
+            object-fit: cover;
+        }
+        .widget-title {
+            text-align: center;
+            padding: 5px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .widget:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transform: translateY(-5px);
+            transition: 0.5s;
+        }
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #363636;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+        }
+        .footer-links {
+            margin-top: 5px;
+        }
+        .footer-links a {
+            color: lightseagreen;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 768px) {
+            .widget-container {
+                flex-direction: column;
+            }
+            .widget {
+                margin: 10px 0;
+            }
+        }
+        .back-button {
+           
+            top:10px;
+            left: 10px;
+            padding: 10px 20px;
+            
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px; 
+            z-index:1000
+        }
+        
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">
+            <img src="{% static 'images/Logo1.jpg' %}" alt="Balanced Nutrifit Logo">
+            <a href="{%url 'index' %}" class="title">Balanced Nutrifit</a>
+        </div>
+        
+        <ul class="nav-links">
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'services' %}">Services</a></li>
+                <li><a href="{% url 'about' %}">About</a></li>
+                <li><a href="#">Contact</a></li>
+                <li><a href="{% url 'logout' %}">Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'about' %}">About</a></li>
+                <li><a href="{% url 'login' %}">Sign In</a></li>
+                <li><a href="{% url 'register' %}">Sign Up</a></li>
+            {% endif %}
+        </ul>
+        
+    </nav>
+    <div class="content">
+        <h2><b>Welcome, {{ user.username }}!</b></h2>
+        {% if user.is_authenticated %}
+        <div class="widget-container">
+            <a href="{% url 'workout' %}" class="widget">
+                <img src="{% static 'images/gym.jpg' %}" alt="Workouts">
+                <div class="widget-title">Workouts</div>
+            </a>
+            <a href="{% url 'diet_recommend' %}" class="widget">
+                <img src="{% static 'images/diet.avif' %}" alt="Nutrition Diet">
+                <div class="widget-title">Nutrition Diet</div>
+            </a>
+            <a href="{% url 'dashboard' %}" class="widget">
+                <img src="{% static 'images/dashboard.jpg' %}" alt="Progress Dashboard">
+                <div class="widget-title">Progress Dashboard</div>
+            </a>
+            <a href="{% url 'expert' %}" class="widget">
+                <img src="{% static 'images/expert.jpg' %}" alt="Contact Expert">
+                <div class="widget-title">Contact Expert</div>
+            </a>
+            {% endif %}
+        </div>
+      
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Balanced Nutrifit. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="mailto:balancednutrifit@gmail.com">Contact Us</a> |
+            <a href="#">Privacy Policy</a> |
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById("userPic").addEventListener("click", function() {
+            document.getElementById("subMenu").classList.toggle("open-menu");
+        });
+    </script>
+</body>
+</html>
